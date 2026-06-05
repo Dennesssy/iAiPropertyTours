@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iAi UI — Tokens & Components</title>
+<link rel="stylesheet" href="tokens/tokens.css">
+<link rel="stylesheet" href="components/components.css">
+<style>
+  body { overflow: auto; min-height: 100vh; }
+  .guide {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+  .guide-nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 20px 16px;
+    border-right: 1px solid var(--iai-color-line);
+    background: var(--iai-color-panel);
+    overflow-y: auto;
+  }
+  .guide-nav h1 {
+    font-family: var(--iai-font-display);
+    font-size: 18px;
+    color: var(--iai-color-gold);
+    margin-bottom: 4px;
+  }
+  .guide-nav p { font-size: 11px; color: var(--iai-color-muted); margin-bottom: 20px; }
+  .guide-nav a {
+    display: block;
+    font-size: 12px;
+    color: var(--iai-color-muted);
+    text-decoration: none;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+  }
+  .guide-nav a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .guide-main { padding: 32px 40px 80px; max-width: 960px; }
+  .section { margin-bottom: 48px; scroll-margin-top: 24px; }
+  .section h2 {
+    font-family: var(--iai-font-display);
+    font-size: 28px;
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--iai-color-line);
+  }
+  .section > p { font-size: 13px; color: var(--iai-color-muted); margin-bottom: 20px; line-height: 1.6; }
+  .preview {
+    background: var(--iai-color-panel);
+    border: 1px solid var(--iai-color-line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .preview--dark { background: var(--iai-color-bg); }
+  .preview--inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .token-swatch {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .swatch {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--iai-color-line);
+  }
+  .swatch i {
+    display: block;
+    height: 56px;
+  }
+  .swatch code {
+    display: block;
+    font-size: 10px;
+    padding: 8px;
+    color: var(--iai-color-muted);
+    word-break: break-all;
+  }
+  .type-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--iai-color-line-soft);
+  }
+  .type-row span {
+    display: block;
+    font-size: 11px;
+    color: var(--iai-color-muted);
+    margin-bottom: 4px;
+  }
+  .code-ref {
+    font-size: 11px;
+    color: var(--iai-color-gold);
+    margin-top: 8px;
+  }
+  .stage-demo {
+    position: relative;
+    height: 420px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #222 url('https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&w=800') center/cover;
+  }
+  .stage-demo .iai-slide-scrim { position: absolute; inset: 0; }
+  .stage-demo .iai-slide-inner {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px;
+  }
+  @media (max-width: 768px) {
+    .guide { grid-template-columns: 1fr; }
+    .guide-nav { position: relative; height: auto; }
+  }
+</style>
+</head>
+<body class="iai-reset">
+<div class="guide">
+  <nav class="guide-nav">
+    <h1>iAi Design System</h1>
+    <p>v1.0 · Property Tour UI</p>
+    <a href="#colors">Colors</a>
+    <a href="#type">Typography</a>
+    <a href="#space">Spacing & radius</a>
+    <a href="#buttons">Buttons & seg</a>
+    <a href="#forms">Forms & tabs</a>
+    <a href="#tour">Tour content</a>
+    <a href="#stage">Stage & hints</a>
+    <a href="#filmstrip">Filmstrip</a>
+    <a href="#files">Files</a>
+    <hr style="border:0;border-top:1px solid var(--iai-color-line);margin:16px 0">
+    <a href="../property-tour-storyboard/property-tour-showcase.html">→ Live showcase</a>
+    <a href="tokens/TOKENS.md">tokens/TOKENS.md</a>
+    <a href="components/COMPONENTS.md">components/COMPONENTS.md</a>
+  </nav>
+
+  <main class="guide-main">
+    <section class="section" id="colors">
+      <h2>Color tokens</h2>
+      <p>Dark luxury palette. Gold is the single accent — use sparingly for emphasis.</p>
+      <div class="token-swatch">
+        <div class="swatch"><i style="background:#c9a96e"></i><code>--iai-color-gold</code></div>
+        <div class="swatch"><i style="background:#060608"></i><code>--iai-color-bg</code></div>
+        <div class="swatch"><i style="background:#111116"></i><code>--iai-color-panel</code></div>
+        <div class="swatch"><i style="background:#f4f0ea"></i><code>--iai-color-text</code></div>
+        <div class="swatch"><i style="background:rgba(255,255,255,0.55)"></i><code>--iai-color-muted</code></div>
+        <div class="swatch"><i style="background:rgba(255,255,255,0.1)"></i><code>--iai-color-line</code></div>
+      </div>
+    </section>
+
+    <section class="section" id="type">
+      <h2>Typography</h2>
+      <p>Inter for UI; Playfair Display for property titles and brand.</p>
+      <div class="preview">
+        <div class="type-row"><span>Display / .iai-title</span><p class="iai-title" style="font-size:42px;color:#fff;">$4.2M Waterfront</p></div>
+        <div class="type-row"><span>Brand / .iai-brand</span><p class="iai-brand">iAi Property Tours</p></div>
+        <div class="type-row"><span>Badge / .iai-badge</span><span class="iai-badge">Now Listed</span></div>
+        <div class="type-row"><span>Body 12px</span><p style="font-size:12px;color:var(--iai-color-muted-strong)">Marble island · Wine storage · Ocean view</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="space">
+      <h2>Spacing & radius</h2>
+      <p>4px grid. Phone frame 402×874. Desktop 16:9.</p>
+      <div class="preview preview--inline">
+        <span class="iai-pill">radius pill</span>
+        <span class="iai-btn">radius lg 8px</span>
+        <span class="iai-badge">radius sm 4px</span>
+      </div>
+      <p class="code-ref">--iai-phone-w · --iai-phone-h · --iai-radius-phone (48px)</p>
+    </section>
+
+    <section class="section" id="buttons">
+      <h2>Topbar & buttons</h2>
+      <div class="preview preview--dark" style="padding:0;overflow:hidden">
+        <header class="iai-topbar" style="position:relative">
+          <div class="iai-brand">iAi Property Tours</div>
+          <div class="iai-seg" role="group">
+            <button type="button" class="iai-seg__btn" aria-pressed="true">iPhone 17 Pro</button>
+            <button type="button" class="iai-seg__btn" aria-pressed="false">Desktop</button>
+          </div>
+          <button type="button" class="iai-btn">Edit</button>
+          <button type="button" class="iai-btn iai-btn--primary">Primary</button>
+        </header>
+      </div>
+    </section>
+
+    <section class="section" id="forms">
+      <h2>Edit drawer & forms</h2>
+      <div class="preview" style="padding:0;overflow:hidden">
+        <div class="iai-edit-top">
+          <div class="iai-tabs">
+            <button type="button" class="iai-tabs__btn is-active">Layout</button>
+            <button type="button" class="iai-tabs__btn">Text</button>
+            <button type="button" class="iai-tabs__btn">Timing</button>
+            <button type="button" class="iai-tabs__btn">Workflow</button>
+          </div>
+          <div class="iai-panel is-active">
+            <div class="iai-grid-2">
+              <label class="iai-field">Title<input class="iai-input" value="Waterfront Villa"></label>
+              <label class="iai-field">Slide duration<input class="iai-input" type="number" value="6"></label>
+            </div>
+            <div class="iai-mock-status">Workflow idle — mock upload to s3://iai-tours/…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tour">
+      <h2>Tour content</h2>
+      <p>Marquee, pills, and title stack for slide overlays.</p>
+      <div class="preview preview--dark">
+        <div class="stage-demo" id="guideStageDemo">
+          <div class="iai-slide-scrim"></div>
+          <div class="iai-slide-inner">
+            <span class="iai-badge">Featured</span>
+            <h2 class="iai-title" style="font-size:34px;color:#fff">Waterfront Villa</h2>
+            <div class="iai-marquee-wrap">
+              <div class="iai-marquee" style="--iai-duration-marquee:12s">
+                <span>Oceanfront · $4.2M · Infinity pool · Smart home</span>
+                <span>Oceanfront · $4.2M · Infinity pool · Smart home</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px">
+              <span class="iai-pill">4 Bed</span>
+              <span class="iai-pill">4,200 sq ft</span>
+            </div>
+          </div>
+          <nav class="iai-examples" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%)">
+            <button type="button" class="iai-examples__btn is-active">Luxury</button>
+            <button type="button" class="iai-examples__btn">House</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stage">
+      <h2>Stage, progress & swipe hints</h2>
+      <div class="iai-stage-wrap">
+        <div class="iai-stage iai-stage--phone" style="transform:scale(0.55);transform-origin:top center;margin-bottom:-180px">
+          <div class="iai-progress"><span class="iai-progress__fill" style="width:35%"></span></div>
+          <div class="iai-scene-num">01 / 06</div>
+          <div style="position:absolute;inset:0;background:url('https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&w=400') center/cover"></div>
+          <div class="iai-swipe-hints">
+            <div class="iai-swipe-hint iai-swipe-hint--left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+              <span>Swipe</span>
+            </div>
+            <div class="iai-swipe-hint iai-swipe-hint--right">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              <span>Swipe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="filmstrip">
+      <h2>Filmstrip (edit bottom)</h2>
+      <div class="preview" style="padding:0">
+        <footer class="iai-edit-bottom" style="height:160px;max-height:none">
+          <div class="iai-resize-handle"></div>
+          <div class="iai-filmstrip" style="height:120px" id="guideFilmstrip">
+            <div class="iai-thumb is-active"><img src="../property-tour-storyboard/images/shot1_exterior.jpg" alt="01 exterior" loading="eager"></div>
+            <div class="iai-thumb"><img src="../property-tour-storyboard/images/shot4_living.jpg" alt="02 living" loading="eager"></div>
+            <div class="iai-thumb"><img src="../property-tour-storyboard/images/shot2_kitchen.jpg" alt="03 kitchen" loading="eager"></div>
+            <div class="iai-thumb"><img src="../property-tour-storyboard/images/shot3_master_bed.jpg" alt="04 suite" loading="eager"></div>
+            <div class="iai-thumb"><img src="../property-tour-storyboard/images/shot5_backyard.jpg" alt="05 pool" loading="eager"></div>
+            <div class="iai-thumb"><img src="https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&h=120" alt="06 dusk" loading="eager"></div>
+          </div>
+          <p class="iai-credit">Photos from <a href="https://www.pexels.com">Pexels</a></p>
+        </footer>
+      </div>
+    </section>
+
+    <section class="section" id="files">
+      <h2>Package structure</h2>
+      <pre style="font-size:12px;color:var(--iai-color-muted-strong);line-height:1.7;background:rgba(0,0,0,0.3);padding:16px;border-radius:8px;overflow:auto">iai-ui-design-system/
+├── README.md
+├── index.html          ← this guide
+├── tokens/
+│   ├── tokens.css      ← CSS variables
+│   ├── tokens.json     ← design tooling
+│   └── TOKENS.md       ← token reference
+└── components/
+    ├── components.css  ← all component styles
+    ├── COMPONENTS.md   ← component reference
+    └── snippets/       ← copy-paste HTML</pre>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  const demoImgs = [
+    '../property-tour-storyboard/images/shot1_exterior.jpg',
+    '../property-tour-storyboard/images/shot4_living.jpg',
+    '../property-tour-storyboard/images/shot2_kitchen.jpg',
+    '../property-tour-storyboard/images/shot3_master_bed.jpg',
+    '../property-tour-storyboard/images/shot5_backyard.jpg',
+  ];
+  demoImgs.forEach((src) => { const i = new Image(); i.src = src; });
+  const stage = document.getElementById('guideStageDemo');
+  if (stage) {
+    let n = 0;
+    setInterval(() => {
+      n = (n + 1) % demoImgs.length;
+      stage.style.backgroundImage = `url('${demoImgs[n]}')`;
+    }, 4000);
+  }
+  document.querySelectorAll('#guideFilmstrip .iai-thumb').forEach((thumb, i) => {
+    const img = thumb.querySelector('img');
+    if (!img) return;
+    img.addEventListener('load', () => thumb.classList.add('loaded'));
+    img.addEventListener('error', () => {
+      img.src = '../property-tour-storyboard/images/shot1_exterior.jpg';
+      thumb.classList.add('loaded');
+    });
+    thumb.addEventListener('click', () => {
+      document.querySelectorAll('#guideFilmstrip .iai-thumb').forEach((t) => t.classList.remove('is-active'));
+      thumb.classList.add('is-active');
+      if (stage) stage.style.backgroundImage = `url('${img.src}')`;
+    });
+  });
+})();
+</script>
+</body>
+</html>

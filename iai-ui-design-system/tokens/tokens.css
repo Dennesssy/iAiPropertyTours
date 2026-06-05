@@ -1,0 +1,177 @@
+/**
+ * iAi Property Tour — Design Tokens
+ * Import once: <link rel="stylesheet" href="tokens/tokens.css">
+ */
+
+:root {
+  /* ── Color: brand ── */
+  --iai-color-gold: #c9a96e;
+  --iai-color-gold-muted: rgba(201, 169, 110, 0.25);
+  --iai-color-gold-border: rgba(201, 169, 110, 0.45);
+  --iai-color-gold-dashed: rgba(201, 169, 110, 0.35);
+
+  /* ── Color: surfaces ── */
+  --iai-color-bg: #060608;
+  --iai-color-bg-elevated: #0a0a0c;
+  --iai-color-panel: #111116;
+  --iai-color-topbar: rgba(8, 8, 10, 0.92);
+  --iai-color-overlay-dark: rgba(0, 0, 0, 0.45);
+  --iai-color-overlay-panel: rgba(8, 8, 10, 0.88);
+  --iai-color-input-bg: rgba(0, 0, 0, 0.35);
+  --iai-color-pill-bg: rgba(0, 0, 0, 0.35);
+  --iai-color-stat-bg: rgba(0, 0, 0, 0.4);
+
+  /* ── Color: text ── */
+  --iai-color-text: #f4f0ea;
+  --iai-color-text-inverse: #111111;
+  --iai-color-text-subtle: #eeeeee;
+  --iai-color-muted: rgba(255, 255, 255, 0.55);
+  --iai-color-muted-strong: rgba(255, 255, 255, 0.78);
+  --iai-color-caption: rgba(255, 255, 255, 0.72);
+  --iai-color-body-soft: rgba(255, 255, 255, 0.75);
+  --iai-color-scene-num: rgba(255, 255, 255, 0.4);
+  --iai-color-hint: rgba(255, 255, 255, 0.85);
+
+  /* ── Color: borders & lines ── */
+  --iai-color-line: rgba(255, 255, 255, 0.1);
+  --iai-color-line-soft: rgba(255, 255, 255, 0.08);
+  --iai-color-line-pill: rgba(255, 255, 255, 0.14);
+  --iai-color-badge-bg: rgba(255, 255, 255, 0.92);
+  --iai-color-seg-bg: rgba(255, 255, 255, 0.06);
+  --iai-color-btn-bg: rgba(255, 255, 255, 0.06);
+  --iai-color-progress-track: rgba(255, 255, 255, 0.12);
+  --iai-color-resize-grip: rgba(255, 255, 255, 0.25);
+  --iai-color-resize-fade: rgba(255, 255, 255, 0.08);
+
+  /* ── Color: scrims & shadows ── */
+  --iai-scrim-slide: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.05) 35%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
+  --iai-gradient-progress: linear-gradient(90deg, var(--iai-color-gold), #ffffff);
+  --iai-gradient-resize: linear-gradient(180deg, transparent, var(--iai-color-resize-fade));
+  --iai-shadow-stage: 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --iai-shadow-title: 0 2px 24px rgba(0, 0, 0, 0.5);
+  --iai-shadow-hint: 0 2px 8px rgba(0, 0, 0, 0.6);
+  --iai-shadow-hint-text: 0 1px 6px #000000;
+
+  /* ── Typography: families ── */
+  --iai-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --iai-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+  /* ── Typography: sizes ── */
+  --iai-text-xs: 9px;
+  --iai-text-2xs: 10px;
+  --iai-text-sm: 11px;
+  --iai-text-base: 12px;
+  --iai-text-md: 13px;
+  --iai-text-lg: 15px;
+  --iai-text-xl: 20px;
+  --iai-text-2xl: 26px;
+  --iai-text-3xl: 32px;
+  --iai-text-4xl: 38px;
+  --iai-text-5xl: 42px;
+  --iai-text-6xl: 52px;
+  --iai-text-7xl: 64px;
+
+  /* ── Typography: weights ── */
+  --iai-weight-regular: 400;
+  --iai-weight-medium: 500;
+  --iai-weight-semibold: 600;
+  --iai-weight-bold: 700;
+  --iai-weight-extrabold: 800;
+
+  /* ── Typography: tracking & line height ── */
+  --iai-tracking-tight: 0.02em;
+  --iai-tracking-wide: 0.06em;
+  --iai-tracking-wider: 0.08em;
+  --iai-tracking-widest: 0.12em;
+  --iai-tracking-badge: 0.14em;
+  --iai-leading-tight: 1.05;
+  --iai-leading-snug: 1.35;
+
+  /* ── Spacing ── */
+  --iai-space-1: 4px;
+  --iai-space-2: 6px;
+  --iai-space-3: 8px;
+  --iai-space-4: 10px;
+  --iai-space-5: 12px;
+  --iai-space-6: 14px;
+  --iai-space-7: 16px;
+  --iai-space-8: 20px;
+  --iai-space-9: 24px;
+  --iai-space-10: 28px;
+  --iai-space-11: 36px;
+  --iai-space-marquee-gap: 32px;
+
+  /* ── Radius ── */
+  --iai-radius-sm: 4px;
+  --iai-radius-md: 6px;
+  --iai-radius-lg: 8px;
+  --iai-radius-xl: 16px;
+  --iai-radius-phone: 48px;
+  --iai-radius-pill: 100px;
+
+  /* ── Layout: viewports ── */
+  --iai-phone-w: 402px;
+  --iai-phone-h: 874px;
+  --iai-desktop-w: min(1100px, 92vw);
+  --iai-desktop-h: calc(var(--iai-desktop-w) * 9 / 16);
+  --iai-edit-top-h: 220px;
+  --iai-edit-bottom-h: 140px;
+  --iai-edit-bottom-min: 80px;
+  --iai-edit-bottom-max: 45vh;
+  --iai-filmstrip-thumb-ratio: 9 / 16;
+
+  /* ── Motion ── */
+  --iai-duration-instant: 0.1s;
+  --iai-duration-fast: 0.15s;
+  --iai-duration-normal: 0.35s;
+  --iai-duration-slide: 0.55s;
+  --iai-duration-hint: 0.6s;
+  --iai-duration-kenburns: 6s;
+  --iai-duration-marquee: 18s;
+  --iai-duration-hint-bounce: 1.4s;
+  --iai-duration-hint-pulse: 2s;
+  --iai-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --iai-ease-linear: linear;
+
+  /* ── Z-index ── */
+  --iai-z-progress: 20;
+  --iai-z-scene-num: 20;
+  --iai-z-examples: 25;
+  --iai-z-hints: 30;
+  --iai-z-topbar: 50;
+
+  /* ── Effects ── */
+  --iai-blur-topbar: 12px;
+  --iai-blur-pill: 8px;
+  --iai-blur-examples: 10px;
+  --iai-mask-marquee: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+
+  /* Legacy aliases (showcase compatibility) */
+  --bg: var(--iai-color-bg);
+  --panel: var(--iai-color-panel);
+  --line: var(--iai-color-line);
+  --gold: var(--iai-color-gold);
+  --text: var(--iai-color-text);
+  --muted: var(--iai-color-muted);
+  --phone-w: var(--iai-phone-w);
+  --phone-h: var(--iai-phone-h);
+  --desktop-w: var(--iai-desktop-w);
+  --desktop-h: var(--iai-desktop-h);
+  --bottom-h: var(--iai-edit-bottom-h);
+  --top-h: 0px;
+  --marquee-dur: var(--iai-duration-marquee);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --iai-duration-marquee: 0s;
+    --iai-duration-kenburns: 0s;
+    --iai-duration-hint-bounce: 0s;
+    --iai-duration-hint-pulse: 0s;
+  }
+}

@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Tour Showcase — iAi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060608;
+  --panel: #111116;
+  --line: rgba(255,255,255,0.1);
+  --gold: #c9a96e;
+  --text: #f4f0ea;
+  --muted: rgba(255,255,255,0.55);
+  --phone-w: 402px;
+  --phone-h: 874px;
+  --desktop-w: min(1100px, 92vw);
+  --desktop-h: calc(var(--desktop-w) * 9 / 16);
+  --bottom-h: 140px;
+  --top-h: 0px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+}
+.app.edit-mode {
+  grid-template-rows: auto var(--top-h) 1fr auto;
+}
+.app.edit-mode .edit-top { display: block; }
+.app.edit-mode .edit-bottom { display: flex; }
+
+/* ── Top bar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(8,8,10,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 50;
+  flex-wrap: wrap;
+}
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-right: auto;
+}
+.seg {
+  display: inline-flex;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  padding: 3px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 14px;
+  border-radius: 100px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.seg button[aria-pressed="true"] {
+  background: rgba(201,169,110,0.25);
+  color: #fff;
+}
+.btn {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.06);
+  color: #eee;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { border-color: rgba(201,169,110,0.45); }
+.btn.primary { background: var(--gold); color: #111; border-color: transparent; }
+.btn[aria-pressed="true"] { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ── Edit top drawer ── */
+.edit-top {
+  display: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  overflow: hidden;
+}
+.edit-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.edit-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.edit-tabs button.active {
+  color: #fff;
+  border-bottom-color: var(--gold);
+}
+.edit-panel {
+  display: none;
+  padding: 12px 16px 16px;
+  max-height: calc(var(--top-h) - 42px);
+  overflow: auto;
+}
+.edit-panel.active { display: grid; gap: 10px; }
+.edit-panel label {
+  font-size: 11px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+.edit-panel input, .edit-panel select, .edit-panel textarea {
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.edit-panel textarea { min-height: 52px; resize: vertical; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mock-status {
+  font-size: 11px;
+  color: var(--gold);
+  padding: 8px;
+  border: 1px dashed rgba(201,169,110,0.35);
+  border-radius: 6px;
+}
+
+/* ── Stage ── */
+.stage-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+  position: relative;
+  min-height: 0;
+}
+.stage {
+  position: relative;
+  transition: width 0.35s ease, height 0.35s ease, border-radius 0.35s ease;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.07);
+  background: #0a0a0c;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.stage.view-phone {
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border-radius: 48px;
+}
+.stage.view-desktop {
+  width: var(--desktop-w);
+  height: var(--desktop-h);
+  border-radius: 16px;
+}
+.stage-inner {
+  position: absolute;
+  inset: 0;
+}
+
+/* Swipe hints */
+.swipe-hints {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.swipe-hints.hidden { opacity: 0; visibility: hidden; }
+.swipe-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: hintPulse 2s ease-in-out infinite;
+}
+.swipe-hint.right { animation-delay: 0.3s; }
+.swipe-hint svg {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
+  animation: hintBounce 1.4s ease-in-out infinite;
+}
+.swipe-hint span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.85);
+  text-shadow: 0 1px 6px #000;
+}
+@keyframes hintBounce {
+  0%, 100% { transform: translateX(0); opacity: 0.55; }
+  50% { transform: translateX(8px); opacity: 1; }
+}
+.swipe-hint.left svg { animation-name: hintBounceLeft; }
+@keyframes hintBounceLeft {
+  0%, 100% { transform: translateX(0); opacity: 0.55; }
+  50% { transform: translateX(-8px); opacity: 1; }
+}
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* Slides */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+.slide.active { opacity: 1; pointer-events: auto; }
+.slide-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: scale(1.06);
+  transition: transform 6s linear;
+  background: #1a1a1e;
+}
+.slide-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.slide.active .slide-bg { transform: scale(1); }
+.thumb img { opacity: 0; transition: opacity 0.25s ease; }
+.thumb.loaded img { opacity: 1; }
+.thumb:not(.loaded) { background: linear-gradient(110deg, #1a1a1e 30%, #252528 50%, #1a1a1e 70%); background-size: 200% 100%; animation: thumbShimmer 1.2s ease infinite; }
+@keyframes thumbShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.slide-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.05) 35%, rgba(0,0,0,0.72) 100%);
+}
+.slide-body {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 28px 24px 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Marquee */
+.marquee-wrap {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  margin-top: 8px;
+  max-width: 100%;
+}
+.marquee {
+  display: flex;
+  gap: 32px;
+  white-space: nowrap;
+  animation: marqueeScroll var(--marquee-dur, 18s) linear infinite;
+}
+.marquee span {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.78);
+  letter-spacing: 0.02em;
+}
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.title-main {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 0 2px 24px rgba(0,0,0,0.5);
+}
+.badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.92);
+  color: #111;
+  padding: 5px 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  width: fit-content;
+}
+.pill {
+  display: inline-flex;
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(8px);
+}
+.progress-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.12);
+  z-index: 20;
+}
+.progress-top i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold), #fff);
+  transition: width 0.1s linear;
+}
+.scene-num {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 20;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.4);
+}
+
+/* Layout: Classic */
+.layout-classic .slide-body { justify-content: flex-end; }
+.layout-classic .title-main { font-size: clamp(28px, 7vw, 42px); }
+.layout-classic .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* Layout: Split */
+.layout-split .slide-body {
+  flex-direction: row;
+  padding: 0;
+}
+.layout-split .split-media {
+  flex: 1.1;
+  position: relative;
+  min-width: 0;
+}
+.layout-split .split-media { position: relative; }
+.layout-split .split-media .slide-bg,
+.layout-split .split-media .slide-scrim { position: absolute; inset: 0; }
+.layout-split .split-media .slide-bg img { width: 100%; height: 100%; object-fit: cover; }
+.layout-split .split-copy {
+  flex: 0.9;
+  background: rgba(8,8,10,0.88);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid rgba(255,255,255,0.08);
+}
+.layout-split .title-main { font-size: 26px; }
+.stage.view-phone.layout-split .split-copy { padding: 20px 16px; }
+
+/* Layout: Magazine */
+.layout-magazine .slide-body {
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+}
+.layout-magazine .title-main { font-size: 38px; max-width: 90%; }
+.layout-magazine .marquee-wrap { margin: 12px auto 0; }
+.layout-magazine .pills { justify-content: center; margin-top: 16px; }
+
+/* Layout: Listing */
+.layout-listing .slide-body {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.layout-listing .title-main { font-size: 52px; }
+.layout-listing .stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: right;
+}
+.layout-listing .stat-grid div {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+.layout-listing .stat-grid strong {
+  display: block;
+  font-size: 15px;
+  color: var(--gold);
+}
+
+/* Layout: Luxury */
+.layout-luxury .slide-body { justify-content: flex-end; }
+.layout-luxury .title-main {
+  font-size: 32px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.layout-luxury .gold-rule {
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+  margin: 12px 0;
+}
+.layout-luxury .caption-line {
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(255,255,255,0.72);
+  max-width: 280px;
+}
+
+/* Desktop tweaks */
+.stage.view-desktop .layout-split .title-main { font-size: 34px; }
+.stage.view-desktop .layout-listing .title-main { font-size: 64px; }
+
+/* Example picker strip */
+.examples-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  gap: 6px;
+  background: rgba(0,0,0,0.45);
+  padding: 6px;
+  border-radius: 100px;
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+}
+.examples-bar button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 100px;
+  cursor: pointer;
+}
+.examples-bar button.active {
+  background: var(--gold);
+  color: #111;
+}
+
+/* ── Edit bottom ── */
+.edit-bottom {
+  display: none;
+  flex-direction: column;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  height: var(--bottom-h);
+  min-height: 80px;
+  max-height: 45vh;
+}
+.resize-handle {
+  height: 6px;
+  cursor: ns-resize;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.08));
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+  touch-action: none;
+}
+.resize-handle::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin: 1px auto 0;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.25);
+}
+.filmstrip {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  overflow-x: auto;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+.filmstrip .thumb {
+  flex: 0 0 auto;
+  height: calc(var(--bottom-h) - 36px);
+  aspect-ratio: 9/16;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  background: #222;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.filmstrip .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.filmstrip .thumb.active {
+  border-color: var(--gold);
+  transform: scale(1.04);
+}
+.filmstrip .thumb span {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  background: rgba(0,0,0,0.65);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.pexels-credit {
+  font-size: 10px;
+  color: var(--muted);
+  padding: 0 14px 8px;
+}
+.pexels-credit a { color: var(--gold); }
+
+@media (max-width: 480px) {
+  .stage.view-phone {
+    width: min(var(--phone-w), 94vw);
+    height: calc(min(var(--phone-w), 94vw) * 874 / 402);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .swipe-hint svg, .slide-bg { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">iAi Property Tours</div>
+    <div class="seg" role="group" aria-label="Preview size">
+      <button type="button" id="btnPhone" aria-pressed="true">iPhone 17 Pro</button>
+      <button type="button" id="btnDesktop" aria-pressed="false">Desktop wide</button>
+    </div>
+    <button type="button" class="btn" id="btnEdit" aria-pressed="false">Edit</button>
+    <button type="button" class="btn" id="btnPlay">Pause</button>
+    <button type="button" class="btn primary" id="btnPexels">Load Pexels</button>
+  </header>
+
+  <section class="edit-top" id="editTop" aria-hidden="true">
+    <div class="edit-tabs" role="tablist">
+      <button type="button" class="active" data-tab="layout">Layout</button>
+      <button type="button" data-tab="text">Text</button>
+      <button type="button" data-tab="timing">Timing</button>
+      <button type="button" data-tab="workflow">Workflow</button>
+    </div>
+    <div class="edit-panel active" id="panel-layout" role="tabpanel">
+      <div class="grid-2">
+        <label>Layout template
+          <select id="inpLayout">
+            <option value="classic">Classic bottom stack</option>
+            <option value="split">Split hero</option>
+            <option value="magazine">Magazine center</option>
+            <option value="listing">Listing stats grid</option>
+            <option value="luxury">Luxury minimal</option>
+          </select>
+        </label>
+        <label>Example tour
+          <select id="inpExample"></select>
+        </label>
+      </div>
+      <label>Pexels API key (stored locally)
+        <input type="password" id="inpPexelsKey" placeholder="Paste key from pexels.com/api" autocomplete="off">
+      </label>
+      <label>Image search query
+        <input type="text" id="inpPexelsQuery" value="modern luxury house exterior interior">
+      </label>
+    </div>
+    <div class="edit-panel" id="panel-text">
+      <label>Title
+        <input type="text" id="inpTitle">
+      </label>
+      <label>Marquee line (auto-scrolls under title)
+        <input type="text" id="inpMarquee">
+      </label>
+      <label>Caption / VO
+        <textarea id="inpCaption"></textarea>
+      </label>
+      <div class="grid-3">
+        <label>Spec 1 <input type="text" id="inpSpec1"></label>
+        <label>Spec 2 <input type="text" id="inpSpec2"></label>
+        <label>Spec 3 <input type="text" id="inpSpec3"></label>
+      </div>
+    </div>
+    <div class="edit-panel" id="panel-timing">
+      <div class="grid-3">
+        <label>Slide duration (sec)
+          <input type="number" id="inpSlideDur" min="2" max="15" step="0.5" value="6">
+        </label>
+        <label>Crossfade (sec)
+          <input type="number" id="inpCrossfade" min="0" max="2" step="0.1" value="0.5">
+        </label>
+        <label>Marquee speed (sec)
+          <input type="number" id="inpMarqueeDur" min="6" max="40" step="1" value="18">
+        </label>
+      </div>
+      <label>Transition style
+        <select id="inpTransition">
+          <option value="fade">Fade</option>
+          <option value="slide">Slide (CSS)</option>
+        </select>
+      </label>
+      <label>Show swipe hints for (sec)
+        <input type="number" id="inpHintDur" min="0" max="15" value="5">
+      </label>
+    </div>
+    <div class="edit-panel" id="panel-workflow">
+      <div class="grid-2">
+        <label>Trigger
+          <select id="inpTrigger">
+            <option>On listing publish</option>
+            <option>Manual — agent dashboard</option>
+            <option>Webhook — CRM new lead</option>
+            <option>Scheduled — weekly refresh</option>
+          </select>
+        </label>
+        <label>Output format
+          <select id="inpFormat">
+            <option>MP4 1080×1920</option>
+            <option>MP4 1920×1080 desktop</option>
+            <option>Both + thumbnail strip</option>
+          </select>
+        </label>
+      </div>
+      <label>Storage destination (mock)
+        <input type="text" id="inpStorage" value="s3://iai-tours/{listing_id}/tour-30s.mp4">
+      </label>
+      <label>CDN public URL (mock)
+        <input type="text" id="inpCdn" value="https://cdn.example.com/tours/{listing_id}.mp4">
+      </label>
+      <button type="button" class="btn primary" id="btnMockUpload">Simulate render &amp; upload</button>
+      <div class="mock-status" id="mockStatus">Workflow idle — configure trigger and storage, then simulate.</div>
+    </div>
+  </section>
+
+  <main class="stage-wrap">
+    <div class="stage view-phone layout-classic" id="stage" tabindex="0" aria-roledescription="carousel">
+      <div class="progress-top"><i id="progressBar"></i></div>
+      <div class="scene-num" id="sceneNum">01 / 06</div>
+      <div class="stage-inner" id="stageInner"></div>
+      <div class="swipe-hints" id="swipeHints">
+        <div class="swipe-hint left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>Swipe</span>
+        </div>
+        <div class="swipe-hint right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          <span>Swipe</span>
+        </div>
+      </div>
+      <nav class="examples-bar" id="examplesBar" aria-label="Tour examples"></nav>
+    </div>
+  </main>
+
+  <footer class="edit-bottom" id="editBottom" aria-hidden="true">
+    <div class="resize-handle" id="resizeHandle" title="Drag to resize filmstrip"></div>
+    <div class="filmstrip" id="filmstrip"></div>
+    <p class="pexels-credit">Photos from <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a> — <span id="photoCredit">loading…</span></p>
+  </footer>
+</div>
+
+<script>
+const PHONE = { w: 402, h: 874 };
+const PXL = (id, alt) => ({
+  src: `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`,
+  alt,
+  photographer: 'Pexels',
+});
+const LOCAL = (file, alt) => ({
+  src: `images/${file}`,
+  alt,
+  photographer: 'Local',
+});
+const FALLBACK_SRC = 'images/shot1_exterior.jpg';
+
+/** Six unique photos per tour example — used when Pexels API unavailable */
+const PHOTO_SETS = {
+  luxury: [
+    LOCAL('shot1_exterior.jpg', 'Exterior — waterfront'),
+    LOCAL('shot4_living.jpg', 'Living room'),
+    LOCAL('shot2_kitchen.jpg', 'Chef kitchen'),
+    LOCAL('shot3_master_bed.jpg', 'Primary suite'),
+    LOCAL('shot5_backyard.jpg', 'Pool & terrace'),
+    PXL(1571460, 'Luxury facade at dusk'),
+  ],
+  house: [
+    PXL(259588, 'Suburban front yard'),
+    PXL(106399, 'Detached home'),
+    PXL(280222, 'House entrance'),
+    PXL(1396122, 'Family living space'),
+    PXL(276724, 'Backyard patio'),
+    PXL(32852, 'Residential street'),
+  ],
+  apartment: [
+    PXL(439391, 'Modern apartment living'),
+    PXL(1457842, 'City apartment interior'),
+    PXL(271743, 'Compact kitchen'),
+    PXL(1571463, 'High-rise view'),
+    PXL(189296, 'Urban bedroom'),
+    PXL(1918291, 'Loft-style room'),
+  ],
+  listing: [
+    PXL(106399, 'Listing — exterior'),
+    PXL(53610, 'Listing — living'),
+    PXL(1648768, 'Listing — bedroom'),
+    PXL(259588, 'Listing — curb appeal'),
+    PXL(280222, 'Listing — entry'),
+    LOCAL('shot2_kitchen.jpg', 'Listing — kitchen'),
+  ],
+  magazine: [
+    PXL(1571460, 'Architectural exterior'),
+    PXL(189296, 'Editorial interior'),
+    LOCAL('shot4_living.jpg', 'Editorial living'),
+    PXL(1396122, 'Design-forward space'),
+    LOCAL('shot3_master_bed.jpg', 'Suite detail'),
+    PXL(32870, 'Outdoor feature'),
+  ],
+  starter: [
+    PXL(32852, 'Starter home exterior'),
+    PXL(276724, 'Cozy front porch'),
+    PXL(106399, 'Affordable detached'),
+    LOCAL('shot2_kitchen.jpg', 'Updated kitchen'),
+    PXL(1648768, 'Bright bedroom'),
+    PXL(259588, 'Fenced yard'),
+  ],
+};
+
+const FALLBACK_PEXELS = PHOTO_SETS.luxury;
+
+const EXAMPLES = [
+  {
+    id: 'luxury',
+    name: 'Luxury',
+    layout: 'luxury',
+    title: 'Waterfront Villa',
+    badge: 'Featured',
+    marquee: 'Oceanfront · $4.2M · Private dock · Infinity pool · Smart home',
+    caption: 'A lifestyle framed by glass, water, and golden hour light.',
+    specs: ['4 Bed', '4,200 sq ft', 'Now Listed'],
+    query: 'luxury waterfront villa modern',
+  },
+  {
+    id: 'house',
+    name: 'House',
+    layout: 'classic',
+    title: 'Family Flow',
+    badge: 'House Tour',
+    marquee: 'Detached · Open plan · 4 bed · 3 bath · Large yard · Near schools',
+    caption: 'Start outside, then lead into the main living space.',
+    specs: ['4 Bed', '3 Bath', '2,480 sq ft'],
+    query: 'suburban family house exterior',
+  },
+  {
+    id: 'apartment',
+    name: 'Apt',
+    layout: 'split',
+    title: 'City Residence',
+    badge: 'Apartment',
+    marquee: 'City views · 2 bed · 2 bath · Rooftop access · Transit 2 min',
+    caption: 'Compact layout that still feels open and bright.',
+    specs: ['2 Bed', 'City View', 'Natural Light'],
+    query: 'modern apartment interior city view',
+  },
+  {
+    id: 'listing',
+    name: 'Listing',
+    layout: 'listing',
+    title: '$875K',
+    badge: 'Just Listed',
+    marquee: 'Move-in ready · Updated kitchen · New roof · Low HOA',
+    caption: 'Lead with the facts buyers search for first.',
+    specs: ['3 Bed', '2.5 Bath', '1,940 sq ft'],
+    query: 'real estate house for sale',
+  },
+  {
+    id: 'magazine',
+    name: 'Editorial',
+    layout: 'magazine',
+    title: 'The Ridge House',
+    badge: 'Editorial',
+    marquee: 'Architect-designed · Clerestory windows · Oak floors · Hidden office',
+    caption: 'Editorial pacing — let each room breathe.',
+    specs: ['Designer', '2022 Build', '0.4 ac'],
+    query: 'architecture house interior design',
+  },
+  {
+    id: 'starter',
+    name: 'Starter',
+    layout: 'classic',
+    title: 'First Home',
+    badge: 'Starter',
+    marquee: 'Affordable · Fenced yard · Updated bath · Great schools',
+    caption: 'Friendly, approachable, and easy to share.',
+    specs: ['3 Bed', '1,450 sq ft', 'Open Sat'],
+    query: 'cozy starter home exterior',
+  },
+];
+
+const state = {
+  view: 'phone',
+  edit: false,
+  exampleIdx: 0,
+  slideIdx: 0,
+  photos: [],
+  photoCache: {},
+  preloaded: new Set(),
+  playing: true,
+  slideMs: 6000,
+  crossfade: 0.5,
+  marqueeDur: 18,
+  hintSec: 5,
+  hintsHidden: false,
+  slideStart: 0,
+  raf: null,
+};
+
+function escAttr(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function photosForExample(ex) {
+  return state.photoCache[ex.id] || PHOTO_SETS[ex.id] || FALLBACK_PEXELS;
+}
+
+function preloadPhotos(photos, priorityIdx) {
+  const order = [...photos.keys()];
+  if (priorityIdx != null) {
+    order.sort((a, b) => {
+      const da = Math.abs(a - priorityIdx);
+      const db = Math.abs(b - priorityIdx);
+      return da - db;
+    });
+  }
+  order.forEach((i) => {
+    const src = photos[i]?.src;
+    if (!src || state.preloaded.has(src)) return;
+    state.preloaded.add(src);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  });
+}
+
+function applyExamplePhotos() {
+  const ex = currentExample();
+  state.photos = photosForExample(ex).map((p) => ({ ...p }));
+  if (state.slideIdx >= state.photos.length) state.slideIdx = 0;
+  preloadPhotos(state.photos, state.slideIdx);
+  renderSlides();
+  renderFilmstrip();
+  photoCredit.textContent = state.photos[state.slideIdx]?.photographer
+    ? `Photo by ${state.photos[state.slideIdx].photographer}`
+    : 'curated set';
+}
+
+function slideBgImg(photo, slideIndex) {
+  const src = escAttr(photo.src);
+  const alt = escAttr(photo.alt || 'Property');
+  const fb = escAttr(FALLBACK_SRC);
+  return `<div class="slide-bg"><img src="${src}" alt="${alt}" data-slide="${slideIndex}" decoding="async" onerror="this.onerror=null;this.src='${fb}'"></div>`;
+}
+
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+const stage = $('stage');
+const stageInner = $('stageInner');
+const filmstrip = $('filmstrip');
+const swipeHints = $('swipeHints');
+const progressBar = $('progressBar');
+const sceneNum = $('sceneNum');
+const examplesBar = $('examplesBar');
+const photoCredit = $('photoCredit');
+
+function currentExample() {
+  return EXAMPLES[state.exampleIdx];
+}
+
+function layoutClass(layout) {
+  return 'layout-' + layout;
+}
+
+function buildExamplesBar() {
+  examplesBar.innerHTML = '';
+  EXAMPLES.forEach((ex, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = ex.name;
+    b.classList.toggle('active', i === state.exampleIdx);
+    b.addEventListener('click', () => {
+      state.exampleIdx = i;
+      state.slideIdx = 0;
+      syncExampleToForm();
+      applyExample();
+      buildExamplesBar();
+      applyExamplePhotos();
+      resetTimer();
+      state.hintsHidden = false;
+      swipeHints.classList.remove('hidden');
+    });
+    examplesBar.appendChild(b);
+  });
+}
+
+function renderFilmstrip() {
+  filmstrip.innerHTML = '';
+  state.photos.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'thumb' + (i === state.slideIdx ? ' active' : '');
+    const img = document.createElement('img');
+    img.alt = p.alt || '';
+    img.decoding = 'async';
+    img.addEventListener('load', () => d.classList.add('loaded'));
+    img.addEventListener('error', () => {
+      img.src = FALLBACK_SRC;
+      d.classList.add('loaded');
+    });
+    img.src = p.src;
+    if (img.complete) d.classList.add('loaded');
+    const label = document.createElement('span');
+    label.textContent = String(i + 1).padStart(2, '0');
+    d.appendChild(img);
+    d.appendChild(label);
+    d.addEventListener('click', () => {
+      state.slideIdx = i;
+      showSlide(i);
+      renderFilmstrip();
+    });
+    filmstrip.appendChild(d);
+  });
+  const p = state.photos[state.slideIdx];
+  photoCredit.textContent = p?.photographer ? `Photo by ${p.photographer}` : 'curated set';
+}
+
+function marqueeHtml(text) {
+  const t = text || '';
+  const chunk = `<span>${t}</span>`;
+  return `<div class="marquee-wrap"><div class="marquee" style="--marquee-dur:${state.marqueeDur}s">${chunk}${chunk}</div></div>`;
+}
+
+function pillsHtml(specs) {
+  return (specs || []).map((s) => `<span class="pill">${s}</span>`).join('');
+}
+
+function slideContent(ex, i) {
+  const photo = state.photos[i];
+  if (!photo) return '';
+  const bgImg = slideBgImg(photo, i);
+  const badge = ex.badge;
+  const title = ex.title;
+  const marquee = marqueeHtml(ex.marquee);
+  const pills = pillsHtml(ex.specs);
+  const caption = ex.caption;
+
+  if (ex.layout === 'split') {
+    return `
+      <div class="slide" data-i="${i}">
+        <div class="split-media">${bgImg}<div class="slide-scrim"></div></div>
+        <div class="split-copy">
+          <span class="badge">${badge}</span>
+          <h2 class="title-main">${title}</h2>
+          ${marquee}
+          <p style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.75)">${caption}</p>
+          <div class="pills" style="margin-top:14px">${pills}</div>
+        </div>
+      </div>`;
+  }
+  if (ex.layout === 'listing') {
+    const [s1, s2, s3, s4] = [...ex.specs, '', '', ''];
+    return `
+      <div class="slide" data-i="${i}">
+        ${bgImg}
+        <div class="slide-scrim"></div>
+        <div class="slide-body">
+          <span class="badge">${badge}</span>
+          <div style="display:flex;width:100%;align-items:flex-end;justify-content:space-between;gap:12px">
+            <h2 class="title-main">${title}</h2>
+            <div class="stat-grid">
+              <div><strong>${s1}</strong>Bedrooms</div>
+              <div><strong>${s2}</strong>Baths</div>
+              <div><strong>${s3}</strong>Details</div>
+              <div><strong>${s4 || 'New'}</strong>Status</div>
+            </div>
+          </div>
+          ${marquee}
+        </div>
+      </div>`;
+  }
+  if (ex.layout === 'luxury') {
+    return `
+      <div class="slide" data-i="${i}">
+        ${bgImg}
+        <div class="slide-scrim"></div>
+        <div class="slide-body">
+          <span class="badge">${badge}</span>
+          <div class="gold-rule"></div>
+          <h2 class="title-main">${title}</h2>
+          ${marquee}
+          <p class="caption-line" style="margin-top:14px">${caption}</p>
+        </div>
+      </div>`;
+  }
+  if (ex.layout === 'magazine') {
+    return `
+      <div class="slide" data-i="${i}">
+        ${bgImg}
+        <div class="slide-scrim"></div>
+        <div class="slide-body">
+          <span class="badge">${badge}</span>
+          <h2 class="title-main">${title}</h2>
+          ${marquee}
+          <div class="pills">${pills}</div>
+          <p style="margin-top:16px;font-size:13px;color:rgba(255,255,255,0.7)">${caption}</p>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="slide" data-i="${i}">
+      ${bgImg}
+      <div class="slide-scrim"></div>
+      <div class="slide-body">
+        <span class="badge">${badge}</span>
+        <h2 class="title-main">${title}</h2>
+        ${marquee}
+        <p style="margin-top:10px;font-size:13px;color:rgba(255,255,255,0.75)">${caption}</p>
+        <div class="pills">${pills}</div>
+      </div>
+    </div>`;
+}
+
+function renderSlides() {
+  const ex = currentExample();
+  stage.className = `stage view-${state.view} ${layoutClass(ex.layout)}`;
+  stageInner.innerHTML = state.photos.map((_, i) => slideContent(ex, i)).join('');
+  showSlide(state.slideIdx);
+}
+
+function showSlide(i) {
+  if (!state.photos.length) return;
+  state.slideIdx = ((i % state.photos.length) + state.photos.length) % state.photos.length;
+  stageInner.querySelectorAll('.slide').forEach((el, n) => {
+    el.classList.toggle('active', n === state.slideIdx);
+  });
+  sceneNum.textContent = `${String(state.slideIdx + 1).padStart(2, '0')} / ${String(state.photos.length).padStart(2, '0')}`;
+  filmstrip.querySelectorAll('.thumb').forEach((el, n) => el.classList.toggle('active', n === state.slideIdx));
+  const p = state.photos[state.slideIdx];
+  if (p) {
+    photoCredit.textContent = p.photographer ? `Photo by ${p.photographer}` : 'curated set';
+    preloadPhotos(state.photos, state.slideIdx);
+    const activeImg = stageInner.querySelector(`.slide[data-i="${state.slideIdx}"] .slide-bg img`);
+    if (activeImg && !activeImg.complete) {
+      activeImg.addEventListener('load', () => {}, { once: true });
+    }
+  }
+  state.slideStart = performance.now();
+}
+
+function nextSlide(dir = 1) {
+  hideHints();
+  showSlide(state.slideIdx + dir);
+}
+
+function hideHints() {
+  if (state.hintsHidden) return;
+  state.hintsHidden = true;
+  swipeHints.classList.add('hidden');
+}
+
+function tick(now) {
+  if (!state.playing) {
+    state.raf = requestAnimationFrame(tick);
+    return;
+  }
+  const elapsed = now - state.slideStart;
+  progressBar.style.width = `${Math.min(100, (elapsed / state.slideMs) * 100)}%`;
+  if (elapsed >= state.slideMs) nextSlide(1);
+  state.raf = requestAnimationFrame(tick);
+}
+
+function resetTimer() {
+  state.slideStart = performance.now();
+  if (!state.hintsHidden) {
+    setTimeout(hideHints, state.hintSec * 1000);
+  }
+}
+
+function setView(mode) {
+  state.view = mode;
+  $('btnPhone').setAttribute('aria-pressed', mode === 'phone');
+  $('btnDesktop').setAttribute('aria-pressed', mode === 'desktop');
+  stage.classList.toggle('view-phone', mode === 'phone');
+  stage.classList.toggle('view-desktop', mode === 'desktop');
+  const ex = currentExample();
+  stage.classList.add(layoutClass(ex.layout));
+}
+
+function setEdit(on) {
+  state.edit = on;
+  $('btnEdit').setAttribute('aria-pressed', String(on));
+  app.classList.toggle('edit-mode', on);
+  $('editTop').ariaHidden = String(!on);
+  $('editBottom').ariaHidden = String(!on);
+  document.documentElement.style.setProperty('--top-h', on ? '220px' : '0px');
+  if (on) {
+    document.documentElement.style.setProperty('--bottom-h', '140px');
+    buildExamplesSelect();
+    syncExampleToForm();
+  }
+}
+
+function buildExamplesSelect() {
+  const sel = $('inpExample');
+  sel.innerHTML = EXAMPLES.map((e, i) => `<option value="${i}">${e.name} — ${e.title}</option>`).join('');
+  sel.value = String(state.exampleIdx);
+}
+
+function syncExampleToForm() {
+  const ex = currentExample();
+  $('inpLayout').value = ex.layout;
+  $('inpExample').value = String(state.exampleIdx);
+  $('inpTitle').value = ex.title;
+  $('inpMarquee').value = ex.marquee;
+  $('inpCaption').value = ex.caption;
+  $('inpSpec1').value = ex.specs[0] || '';
+  $('inpSpec2').value = ex.specs[1] || '';
+  $('inpSpec3').value = ex.specs[2] || '';
+  $('inpPexelsQuery').value = ex.query || '';
+}
+
+function applyFormToExample() {
+  const ex = EXAMPLES[state.exampleIdx];
+  ex.layout = $('inpLayout').value;
+  ex.title = $('inpTitle').value;
+  ex.marquee = $('inpMarquee').value;
+  ex.caption = $('inpCaption').value;
+  ex.specs = [$('inpSpec1').value, $('inpSpec2').value, $('inpSpec3').value].filter(Boolean);
+  ex.query = $('inpPexelsQuery').value;
+  state.marqueeDur = Number($('inpMarqueeDur').value) || 18;
+  state.slideMs = (Number($('inpSlideDur').value) || 6) * 1000;
+  state.hintSec = Number($('inpHintDur').value) || 5;
+  renderSlides();
+}
+
+function applyExample() {
+  const ex = currentExample();
+  $('inpLayout').value = ex.layout;
+  stage.className = `stage view-${state.view} ${layoutClass(ex.layout)}`;
+}
+
+async function loadPexels() {
+  const key = ($('inpPexelsKey').value || localStorage.getItem('pexels_api_key') || '').trim();
+  const query = $('inpPexelsQuery').value.trim() || 'modern house';
+  if (key) localStorage.setItem('pexels_api_key', key);
+
+  $('btnPexels').textContent = 'Loading…';
+  try {
+    if (!key) throw new Error('no-key');
+    const orient = state.view === 'phone' ? 'portrait' : 'landscape';
+    const res = await fetch(
+      `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=8&orientation=${orient}`,
+      { headers: { Authorization: key } }
+    );
+    if (!res.ok) throw new Error('api');
+    const data = await res.json();
+    if (!data.photos?.length) throw new Error('empty');
+    const mapped = data.photos.slice(0, 6).map((p) => ({
+      src: (state.view === 'phone' ? p.src.portrait : p.src.landscape) || p.src.large,
+      alt: p.alt || 'Property photo',
+      photographer: p.photographer,
+      url: p.url,
+    }));
+    while (mapped.length < 6) {
+      const fill = PHOTO_SETS[currentExample().id] || FALLBACK_PEXELS;
+      mapped.push({ ...fill[mapped.length % fill.length] });
+    }
+    state.photoCache[currentExample().id] = mapped;
+    photoCredit.textContent = `Loaded ${mapped.length} from Pexels · ${query}`;
+  } catch {
+    delete state.photoCache[currentExample().id];
+    photoCredit.textContent = key
+      ? 'API blocked (CORS?) — using per-example photo sets'
+      : 'Using per-example photo sets · add API key for live search';
+  }
+  state.slideIdx = 0;
+  state.hintsHidden = false;
+  swipeHints.classList.remove('hidden');
+  applyExamplePhotos();
+  resetTimer();
+  $('btnPexels').textContent = 'Load Pexels';
+}
+
+/* Resize bottom panel */
+let resizing = false;
+$('resizeHandle').addEventListener('pointerdown', (e) => {
+  resizing = true;
+  e.target.setPointerCapture(e.pointerId);
+});
+$('resizeHandle').addEventListener('pointermove', (e) => {
+  if (!resizing) return;
+  const rect = app.getBoundingClientRect();
+  const h = Math.min(Math.max(80, rect.bottom - e.clientY), window.innerHeight * 0.45);
+  document.documentElement.style.setProperty('--bottom-h', `${h}px`);
+});
+$('resizeHandle').addEventListener('pointerup', () => { resizing = false; });
+
+/* Tabs */
+document.querySelectorAll('.edit-tabs button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.edit-tabs button').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.edit-panel').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* Controls */
+$('btnPhone').addEventListener('click', () => setView('phone'));
+$('btnDesktop').addEventListener('click', () => setView('desktop'));
+$('btnEdit').addEventListener('click', () => setEdit(!state.edit));
+$('btnPlay').addEventListener('click', () => {
+  state.playing = !state.playing;
+  $('btnPlay').textContent = state.playing ? 'Pause' : 'Play';
+});
+$('btnPexels').addEventListener('click', loadPexels);
+$('btnMockUpload').addEventListener('click', () => {
+  const trigger = $('inpTrigger').value;
+  const storage = $('inpStorage').value;
+  $('mockStatus').textContent = `Rendering… upload → ${storage} (trigger: ${trigger})`;
+  setTimeout(() => {
+    $('mockStatus').textContent = `✓ Mock complete — ${$('inpCdn').value.replace('{listing_id}', 'demo-1842')} · ${state.photos.length} frames · ${state.slideMs / 1000}s/slide`;
+  }, 1800);
+});
+
+['inpTitle', 'inpMarquee', 'inpCaption', 'inpSpec1', 'inpSpec2', 'inpSpec3', 'inpLayout', 'inpMarqueeDur', 'inpSlideDur'].forEach((id) => {
+  $(id).addEventListener('input', () => {
+    if (id === 'inpExample') {
+      state.exampleIdx = Number($('inpExample').value);
+      state.slideIdx = 0;
+      syncExampleToForm();
+      applyExample();
+      buildExamplesBar();
+      applyExamplePhotos();
+    } else if (id === 'inpLayout') {
+      currentExample().layout = $('inpLayout').value;
+      applyExample();
+    } else {
+      applyFormToExample();
+    }
+  });
+});
+$('inpExample').addEventListener('change', () => {
+  state.exampleIdx = Number($('inpExample').value);
+  state.slideIdx = 0;
+  syncExampleToForm();
+  applyExample();
+  buildExamplesBar();
+  applyExamplePhotos();
+  resetTimer();
+});
+
+/* Swipe / keyboard */
+let touchX = null;
+stage.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+stage.addEventListener('touchend', (e) => {
+  if (touchX == null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) nextSlide(dx < 0 ? 1 : -1);
+  touchX = null;
+});
+stage.addEventListener('click', (e) => {
+  if (e.target.closest('.examples-bar')) return;
+  const rect = stage.getBoundingClientRect();
+  nextSlide(e.clientX > rect.left + rect.width / 2 ? 1 : -1);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') nextSlide(1);
+  if (e.key === 'ArrowLeft') nextSlide(-1);
+  if (e.key === ' ') { e.preventDefault(); state.playing = !state.playing; $('btnPlay').textContent = state.playing ? 'Pause' : 'Play'; }
+  if (e.key === 'e' || e.key === 'E') setEdit(!state.edit);
+});
+
+/* Init */
+const savedKey = localStorage.getItem('pexels_api_key');
+if (savedKey) $('inpPexelsKey').value = savedKey;
+buildExamplesBar();
+buildExamplesSelect();
+applyExamplePhotos();
+resetTimer();
+state.raf = requestAnimationFrame(tick);
+</script>
+</body>
+</html>

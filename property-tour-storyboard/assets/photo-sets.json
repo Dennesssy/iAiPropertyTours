@@ -1,0 +1,19 @@
+{
+  "description": "Six photos per tour example — used by property-tour-showcase.html",
+  "fallback": "images/shot1_exterior.jpg",
+  "sets": {
+    "luxury": [
+      "images/shot1_exterior.jpg",
+      "images/shot4_living.jpg",
+      "images/shot2_kitchen.jpg",
+      "images/shot3_master_bed.jpg",
+      "images/shot5_backyard.jpg",
+      "pexels:1571460"
+    ],
+    "house": ["pexels:259588", "pexels:106399", "pexels:280222", "pexels:1396122", "pexels:276724", "pexels:32852"],
+    "apartment": ["pexels:439391", "pexels:1457842", "pexels:271743", "pexels:1571463", "pexels:189296", "pexels:1918291"],
+    "listing": ["pexels:106399", "pexels:53610", "pexels:1648768", "pexels:259588", "pexels:280222", "images/shot2_kitchen.jpg"],
+    "magazine": ["pexels:1571460", "pexels:189296", "images/shot4_living.jpg", "pexels:1396122", "images/shot3_master_bed.jpg", "pexels:32870"],
+    "starter": ["pexels:32852", "pexels:276724", "pexels:106399", "images/shot2_kitchen.jpg", "pexels:1648768", "pexels:259588"]
+  }
+}

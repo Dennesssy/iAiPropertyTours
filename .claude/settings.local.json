@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/denn/Documents/Development/HermDashUI/workspace-7220f2f4-f57f-4c5c-ac6e-093dea4db706-3/**)",
+      "Bash(cat Dockerfile)",
+      "Bash(awk '{print $9}')",
+      "Bash(orb docker-compose *)",
+      "Bash(orbctl ssh *)",
+      "Bash(docker build *)"
+    ]
+  }
+}

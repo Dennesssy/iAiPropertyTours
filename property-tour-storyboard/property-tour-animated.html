@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Tour — 30s Luxury Listing</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #070707;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    gap: 20px;
+    padding: 24px 16px;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .toolbar button {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #eee;
+    font: 500 12px/1 'Inter', sans-serif;
+    padding: 8px 16px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .toolbar button:hover,
+  .toolbar button[aria-pressed="true"] {
+    background: rgba(201,169,110,0.22);
+    border-color: rgba(201,169,110,0.5);
+    color: #fff;
+  }
+
+  .phone-frame {
+    width: min(390px, 95vw);
+    aspect-ratio: 9/16;
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06);
+    background: #0a0a0a;
+    touch-action: manipulation;
+  }
+
+  .phone-frame video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .phone-frame.mode-video video { display: block; }
+  .phone-frame.mode-video .slideshow { display: none; }
+
+  .slideshow {
+    position: absolute;
+    inset: 0;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 36px 28px 42px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide.active { opacity: 1; pointer-events: auto; }
+
+  .slide-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #1a1a1e;
+    transform: scale(1.04);
+    transition: transform 6s linear, filter 0.6s ease;
+  }
+  .slide-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .slide.active .slide-bg {
+    transform: scale(1);
+    filter: saturate(1.05) brightness(1);
+  }
+
+  .slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.65) 100%);
+  }
+
+  .slide-content { position: relative; z-index: 2; }
+
+  .shot-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255,255,255,0.92);
+    color: #0a0a0a;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 6px;
+    padding: 5px 12px;
+    margin-bottom: 14px;
+    transform: translateY(12px);
+    opacity: 0;
+    transition: transform 0.5s 0.15s ease, opacity 0.5s 0.15s ease;
+  }
+
+  .slide.active .shot-badge {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .price-tag {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    transform: translateY(14px);
+    opacity: 0;
+    transition: transform 0.55s 0.25s ease, opacity 0.55s 0.25s ease;
+  }
+
+  .slide.active .price-tag {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    transform: translateY(14px);
+    opacity: 0;
+    transition: transform 0.55s 0.35s ease, opacity 0.55s 0.35s ease;
+  }
+
+  .slide.active .specs { transform: translateY(0); opacity: 1; }
+
+  .spec {
+    background: rgba(20, 20, 20, 0.35);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    white-space: nowrap;
+  }
+
+  .scene-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.35;
+    margin-bottom: 8px;
+    transform: translateY(14px);
+    opacity: 0;
+    transition: transform 0.55s 0.45s ease, opacity 0.55s 0.45s ease;
+  }
+
+  .slide.active .scene-title { transform: translateY(0); opacity: 1; }
+
+  .progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #c9a96e, #fff);
+    z-index: 10;
+    width: 0%;
+    border-radius: 0 2px 2px 0;
+    transition: width 0.1s linear;
+  }
+
+  .scene-indicator {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    z-index: 10;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 2px;
+  }
+
+  .logo-watermark {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    z-index: 10;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1px;
+  }
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 128px;
+  }
+
+  .hint {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+    max-width: 390px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide-bg, .shot-badge, .price-tag, .specs, .scene-title {
+      transition: none !important;
+    }
+    .slide-bg { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar" role="tablist" aria-label="Preview mode">
+  <button type="button" id="btn-video" aria-pressed="true">Rendered video</button>
+  <button type="button" id="btn-slides" aria-pressed="false">Slideshow</button>
+  <button type="button" id="btn-pause" aria-pressed="false">Pause</button>
+</div>
+
+<div class="phone-frame mode-video" id="frame" tabindex="0" aria-label="Property tour preview">
+  <video id="tour-video" src="property-tour-30s-improved.mp4" playsinline muted loop autoplay poster="images/shot1_exterior.jpg"></video>
+
+  <div class="slideshow" id="slideshow" aria-live="polite">
+    <div class="progress-bar" id="progress"></div>
+    <div class="grain"></div>
+    <div class="logo-watermark">LUXURY LISTING</div>
+    <div class="scene-indicator" id="indicator">01 / 05</div>
+  </div>
+</div>
+
+<p class="hint">Tap the frame or press Space to advance · <kbd>V</kbd> video · <kbd>S</kbd> slideshow</p>
+
+<script>
+const SLIDE_MS = 6000;
+const SLIDES = [
+  {
+    bg: 'images/shot1_exterior.jpg',
+    badge: 'Hook',
+    headline: '$4.2M',
+    specs: ['Oceanfront', 'Now Listed'],
+    caption: 'This is not a house. This is a lifestyle.'
+  },
+  {
+    bg: 'images/shot4_living.jpg',
+    badge: 'Exterior',
+    headline: '4,200 sq ft',
+    specs: ['3 Bed', '4 Bath'],
+    caption: 'Pure glass and steel — right on the water.'
+  },
+  {
+    bg: 'images/shot2_kitchen.jpg',
+    badge: 'Kitchen',
+    headline: "Chef's Kitchen",
+    specs: ['Wine Storage', '300 Bottles'],
+    caption: 'Marble island that seats 8.'
+  },
+  {
+    bg: 'images/shot3_master_bed.jpg',
+    badge: 'Primary Suite',
+    headline: 'Ocean View',
+    specs: ['Primary Suite'],
+    caption: 'Wake up to this every single morning.'
+  },
+  {
+    bg: 'images/shot5_backyard.jpg',
+    badge: 'Tour Now',
+    headline: '$4.2M',
+    specs: ['@yourname', 'DM to Tour'],
+    caption: "Your new address. This one won't last."
+  }
+];
+
+const frame = document.getElementById('frame');
+const slideshow = document.getElementById('slideshow');
+const video = document.getElementById('tour-video');
+const progress = document.getElementById('progress');
+const indicator = document.getElementById('indicator');
+const btnVideo = document.getElementById('btn-video');
+const btnSlides = document.getElementById('btn-slides');
+const btnPause = document.getElementById('btn-pause');
+
+let index = 0;
+let timer = null;
+let slideStart = 0;
+let paused = false;
+let raf = null;
+
+function preloadSlideImages() {
+  SLIDES.forEach((s) => {
+    const img = new Image();
+    img.src = s.bg;
+  });
+}
+
+function buildSlides() {
+  preloadSlideImages();
+  SLIDES.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'slide' + (i === 0 ? ' active' : '');
+    el.dataset.index = String(i);
+    const bg = document.createElement('div');
+    bg.className = 'slide-bg';
+    const img = document.createElement('img');
+    img.src = s.bg;
+    img.alt = s.badge;
+    img.decoding = 'async';
+    img.onerror = () => { img.src = 'images/shot1_exterior.jpg'; };
+    bg.appendChild(img);
+    el.appendChild(bg);
+    const content = document.createElement('div');
+    content.className = 'slide-content';
+    content.innerHTML = `
+        <div class="shot-badge">${s.badge}</div>
+        <div class="price-tag">${s.headline}</div>
+        <div class="specs">${s.specs.map(t => `<span class="spec">${t}</span>`).join('')}</div>
+        <div class="scene-title">${s.caption}</div>`;
+    el.appendChild(content);
+    slideshow.appendChild(el);
+  });
+}
+
+function showSlide(i) {
+  const slides = slideshow.querySelectorAll('.slide');
+  slides.forEach((s, n) => s.classList.toggle('active', n === i));
+  index = i;
+  indicator.textContent = `${String(i + 1).padStart(2, '0')} / ${String(SLIDES.length).padStart(2, '0')}`;
+  slideStart = performance.now();
+  const img = slides[i]?.querySelector('.slide-bg img');
+  if (img && !img.complete) {
+    img.addEventListener('load', () => {}, { once: true });
+  }
+  const next = SLIDES[(i + 1) % SLIDES.length];
+  if (next) { const pre = new Image(); pre.src = next.bg; }
+}
+
+function setMode(mode) {
+  const isVideo = mode === 'video';
+  frame.classList.toggle('mode-video', isVideo);
+  btnVideo.setAttribute('aria-pressed', String(isVideo));
+  btnSlides.setAttribute('aria-pressed', String(!isVideo));
+  if (isVideo) {
+    stopSlideshow();
+    if (!paused) video.play().catch(() => {});
+  } else {
+    video.pause();
+    startSlideshow();
+  }
+}
+
+function nextSlide() {
+  showSlide((index + 1) % SLIDES.length);
+}
+
+function tickProgress(now) {
+  if (frame.classList.contains('mode-video') || paused) {
+    raf = requestAnimationFrame(tickProgress);
+    return;
+  }
+  const elapsed = now - slideStart;
+  progress.style.width = `${Math.min(100, (elapsed / SLIDE_MS) * 100)}%`;
+  if (elapsed >= SLIDE_MS) nextSlide();
+  raf = requestAnimationFrame(tickProgress);
+}
+
+function startSlideshow() {
+  stopSlideshow();
+  showSlide(index);
+  slideStart = performance.now();
+  raf = requestAnimationFrame(tickProgress);
+}
+
+function stopSlideshow() {
+  if (raf) cancelAnimationFrame(raf);
+  raf = null;
+}
+
+function togglePause() {
+  paused = !paused;
+  btnPause.setAttribute('aria-pressed', String(paused));
+  btnPause.textContent = paused ? 'Play' : 'Pause';
+  if (frame.classList.contains('mode-video')) {
+    paused ? video.pause() : video.play().catch(() => {});
+  } else if (!paused) {
+    slideStart = performance.now() - (parseFloat(progress.style.width) / 100) * SLIDE_MS;
+  }
+}
+
+btnVideo.addEventListener('click', () => setMode('video'));
+btnSlides.addEventListener('click', () => setMode('slides'));
+btnPause.addEventListener('click', togglePause);
+
+frame.addEventListener('click', () => {
+  if (frame.classList.contains('mode-video')) {
+    if (video.paused) video.play(); else video.pause();
+    return;
+  }
+  nextSlide();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === ' ') { e.preventDefault(); frame.classList.contains('mode-video') ? togglePause() : nextSlide(); }
+  if (e.key === 'v' || e.key === 'V') setMode('video');
+  if (e.key === 's' || e.key === 'S') setMode('slides');
+  if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduced) {
+  video.removeAttribute('autoplay');
+  setMode('slides');
+}
+
+video.addEventListener('error', () => {
+  if (video.src.includes('improved')) {
+    video.src = 'property-tour-30s.mp4';
+    video.load();
+    video.play().catch(() => {});
+  } else {
+    setMode('slides');
+  }
+});
+
+buildSlides();
+if (location.hash === '#slides') setMode('slides');
+else setMode('video');
+</script>
+</body>
+</html>

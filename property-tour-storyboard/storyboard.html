@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Tour — 30s Storyboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a0a0a;
+    color: #f5f0eb;
+    font-family: 'Inter', sans-serif;
+    padding: 40px;
+    min-height: 100vh;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #c9a96e, #e8c87a, #c9a96e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .header .meta {
+    font-size: 14px;
+    color: #888;
+    line-height: 1.8;
+  }
+  .header .meta span {
+    background: rgba(201,169,110,0.1);
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin: 0 4px;
+    font-size: 12px;
+    color: #c9a96e;
+  }
+
+  .shots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .shot-card {
+    background: #141414;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .shot-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .shot-visual {
+    width: 100%;
+    aspect-ratio: 9/16;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    font-size: 13px;
+    color: #555;
+    text-align: center;
+    padding: 20px;
+  }
+  .shot-visual .shot-label {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(201,169,110,0.9);
+    color: #0a0a0a;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 3px 8px;
+    letter-spacing: 0.5px;
+  }
+  .shot-visual .timecode {
+    position: absolute;
+    bottom: 10px; right: 10px;
+    background: rgba(0,0,0,0.7);
+    color: #c9a96e;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: monospace;
+  }
+  .shot-visual .type-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .type-hook { background: #e74c3c; color: white; }
+  .type-value { background: #2ecc71; color: white; }
+  .type-cta { background: #3498db; color: white; }
+  .type-dramatic { background: #9b59b6; color: white; }
+
+  /* Visual placeholder gradients per shot */
+  .shot-visual.s1 { background: linear-gradient(160deg, #1a3a4a, #2d1f10, #c9a96e40); }
+  .shot-visual.s2 { background: linear-gradient(160deg, #1a2a1a, #3a3020, #e8c87a30); }
+  .shot-visual.s3 { background: linear-gradient(160deg, #1a1a2a, #2a2030, #c9a96e30); }
+  .shot-visual.s4 { background: linear-gradient(160deg, #2a2010, #1a2030, #e8c87a30); }
+  .shot-visual.s5 { background: linear-gradient(160deg, #2a1030, #301a0a, #e85a5a30); }
+
+  .shot-visual .scene-desc {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: #ccc;
+    font-style: italic;
+    max-width: 80%;
+    line-height: 1.5;
+  }
+
+  .shot-info {
+    padding: 16px;
+  }
+  .shot-info .shot-num {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #c9a96e;
+    margin-bottom: 6px;
+  }
+  .shot-info .shot-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #f5f0eb;
+    margin-bottom: 8px;
+  }
+  .shot-info .shot-vo {
+    font-size: 13px;
+    color: #bbb;
+    font-style: italic;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid #c9a96e;
+    border-radius: 0 4px 4px 0;
+  }
+  .shot-info .shot-onscreen {
+    font-size: 13px;
+    color: #999;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .shot-info .shot-onscreen strong {
+    color: #c9a96e;
+    font-weight: 500;
+  }
+  .shot-info .shot-motion {
+    font-size: 11px;
+    color: #666;
+    line-height: 1.4;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: #f5f0eb;
+    margin: 40px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(201,169,110,0.3);
+  }
+
+  .ab-variants {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .ab-card {
+    background: #141414;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .ab-card .ab-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #c9a96e;
+    margin-bottom: 8px;
+  }
+  .ab-card .ab-hook {
+    font-size: 14px;
+    font-weight: 500;
+    color: #f5f0eb;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .ab-card .ab-type {
+    font-size: 11px;
+    color: #888;
+  }
+  .ab-card .ab-vo {
+    font-size: 12px;
+    color: #aaa;
+    font-style: italic;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .platform-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 48px;
+    font-size: 13px;
+  }
+  .platform-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: rgba(201,169,110,0.1);
+    color: #c9a96e;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .platform-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #bbb;
+  }
+  .platform-table tr:last-child td { border-bottom: none; }
+  .platform-table .platform-name {
+    color: #f5f0eb;
+    font-weight: 500;
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+  .note-card {
+    background: #141414;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .note-card .note-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #c9a96e;
+    margin-bottom: 16px;
+  }
+  .note-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .note-card li {
+    font-size: 13px;
+    color: #999;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.5;
+  }
+  .note-card li:last-child { border-bottom: none; }
+  .note-card li::before {
+    content: '→ ';
+    color: #c9a96e;
+  }
+
+  .timeline-bar {
+    display: flex;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+  .timeline-segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: white;
+    transition: opacity 0.2s;
+  }
+  .timeline-segment:hover { opacity: 0.85; }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge-gold { background: rgba(201,169,110,0.2); color: #c9a96e; }
+  .badge-blue { background: rgba(52,152,219,0.2); color: #5dade2; }
+  .badge-green { background: rgba(46,204,113,0.2); color: #2ecc71; }
+
+  footer {
+    text-align: center;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 12px;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏡 Luxury Waterfront Villa — Property Tour</h1>
+  <div class="meta">
+    <strong>Duration:</strong> <span>30 seconds</span>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <strong>Format:</strong> <span>9:16 Vertical (TikTok / Reels / Shorts)</span>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <strong>Resolution:</strong> <span>1080×1920</span>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <strong>Tone:</strong> <span>Luxury · Cinematic · Warm</span>
+  </div>
+</div>
+
+<!-- Timeline Bar -->
+<div class="timeline-bar">
+  <div class="timeline-segment" style="width:20%;background:#c9a96e">HOOK<br><small>0:00-0:06</small></div>
+  <div class="timeline-segment" style="width:20%;background:#2ecc71">EXTERIOR<br><small>0:06-0:12</small></div>
+  <div class="timeline-segment" style="width:20%;background:#3498db">INTERIOR<br><small>0:12-0:18</small></div>
+  <div class="timeline-segment" style="width:20%;background:#9b59b6">BEDROOM<br><small>0:18-0:24</small></div>
+  <div class="timeline-segment" style="width:20%;background:#e74c3c">BACKYARD<br><small>0:24-0:30</small></div>
+</div>
+
+<div class="section-title">Shot-by-Shot Storyboard <span class="badge badge-gold">5 Shots · 30s Total</span></div>
+
+<div class="shots-grid">
+
+  <!-- SHOT 1 -->
+  <div class="shot-card">
+    <div class="shot-visual s1">
+      <span class="shot-label">SHOT 1</span>
+      <span class="type-badge type-hook">HOOK</span>
+      <span class="timecode">0:00–0:06</span>
+      <div class="scene-desc">Golden hour villa reveal — slow zoom out from infinity pool to full facade</div>
+    </div>
+    <div class="shot-info">
+      <div class="shot-num">Shot 1 / HOOK</div>
+      <div class="shot-title">Exterior Drone Reveal</div>
+      <div class="shot-vo">🎙️ VO: "This is not a house. This is a lifestyle."</div>
+      <div class="shot-onscreen"><strong>On-screen:</strong> "$4.2M · Oceanfront · Now Listed"</div>
+      <div class="shot-motion"><strong>Motion:</strong> Slow zoom out (4s). Drone pull-back reveals full property. Warm color grade. Lens flare. <span class="badge badge-gold">Retention: Surprise hook</span></div>
+    </div>
+  </div>
+
+  <!-- SHOT 2 -->
+  <div class="shot-card">
+    <div class="shot-visual s2">
+      <span class="shot-label">SHOT 2</span>
+      <span class="type-badge type-value">EXTERIOR</span>
+      <span class="timecode">0:06–0:12</span>
+      <div class="scene-desc">Glass architecture walk-around — client moves along the facade, hand runs along wall</div>
+    </div>
+    <div class="shot-info">
+      <div class="shot-num">Shot 2 / EXTERIOR</div>
+      <div class="shot-title">Architecture Walk-Through</div>
+      <div class="shot-vo">🎙️ VO: "3 bedrooms, 4,200 sq ft of pure glass and steel — right on the water."</div>
+      <div class="shot-onscreen"><strong>On-screen:</strong> "4,200 sq ft · 3 Bed · 4 Bath"</div>
+      <div class="shot-motion"><strong>Motion:</strong> Handheld walk along facade. Close-up of hand touching glass. Pull back to full shot. <span class="badge badge-green">Pattern interrupt: Body shot</span></div>
+    </div>
+  </div>
+
+  <!-- SHOT 3 -->
+  <div class="shot-card">
+    <div class="shot-visual s3">
+      <span class="shot-label">SHOT 3</span>
+      <span class="type-badge type-value">KITCHEN</span>
+      <span class="timecode">0:12–0:18</span>
+      <div class="scene-desc">Chef's kitchen pan — marble island, Thermador range, wine fridge, coffee bar</div>
+    </div>
+    <div class="shot-info">
+      <div class="shot-num">Shot 3 / KITCHEN</div>
+      <div class="shot-title">Chef's Kitchen Reveal</div>
+      <div class="shot-vo">🎙️ VO: "The chef's kitchen alone has a marble island that seats 8, wine storage for 300 bottles."</div>
+      <div class="shot-onscreen"><strong>On-screen:</strong> "Wine Storage · 300 Bottles"</div>
+      <div class="shot-motion"><strong>Motion:</strong> Wide-to-medium pan. 300mm lens for compression. Slow reveal of wine fridge. <span class="badge badge-green">Retention: Spec reveal</span></div>
+    </div>
+  </div>
+
+  <!-- SHOT 4 -->
+  <div class="shot-card">
+    <div class="shot-visual s4">
+      <span class="shot-label">SHOT 4</span>
+      <span class="type-badge type-dramatic">BEDROOM</span>
+      <span class="timecode">0:18–0:24</span>
+      <div class="scene-desc">Master suite — floor-to-ceiling windows, ocean sunrise view, king bed, en-suite visible</div>
+    </div>
+    <div class="shot-info">
+      <div class="shot-num">Shot 4 / MASTER SUITE</div>
+      <div class="shot-title">Primary Bedroom — Ocean View</div>
+      <div class="shot-vo">🎙️ VO: "And the primary suite? Wake up to this every single morning."</div>
+      <div class="shot-onscreen"><strong>On-screen:</strong> "Ocean View · Primary Suite"</div>
+      <div class="shot-motion"><strong>Motion:</strong> Dolly in toward bed. Slow pan to window. Sunrise light. <span class="badge badge-gold">Emotional beat</span></div>
+    </div>
+  </div>
+
+  <!-- SHOT 5 -->
+  <div class="shot-card">
+    <div class="shot-visual s5">
+      <span class="shot-label">SHOT 5</span>
+      <span class="type-badge type-cta">BACKYARD</span>
+      <span class="timecode">0:24–0:30</span>
+      <div class="scene-desc">Infinity pool at sunset — drone circles pool, lens flare, water glistening</div>
+    </div>
+    <div class="shot-info">
+      <div class="shot-num">Shot 5 / CTA</div>
+      <div class="shot-title">Infinity Pool — Sunset</div>
+      <div class="shot-vo">🎙️ VO: "Your new address. DM me to tour — this one won't last."</div>
+      <div class="shot-onscreen"><strong>On-screen:</strong> "@yourname · DM to Tour · $4.2M"</div>
+      <div class="shot-motion"><strong>Motion:</strong> Drone circle around pool. Lens flare. Slow push-in on water. <span class="badge badge-blue">CTA + Loop point</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- A/B Hook Variants -->
+<div class="section-title">A/B Hook Variants <span class="badge badge-blue">3 Openings · Same Body</span></div>
+<div class="ab-variants">
+  <div class="ab-card">
+    <div class="ab-label">Hook A — Stop-Scrolling</div>
+    <div class="ab-hook">"Stop scrolling if you're looking for oceanfront luxury."</div>
+    <div class="ab-type">Type: Audience self-select</div>
+    <div class="ab-vo">VO: "Stop scrolling if you're looking for oceanfront luxury. Because this one just hit the market — and it's on the water."</div>
+  </div>
+  <div class="ab-card">
+    <div class="ab-label">Hook B — Number Hook</div>
+    <div class="ab-hook">"$4.2 million. And it's got infinity pool views you won't believe."</div>
+    <div class="ab-type">Type: Specificity = credibility</div>
+    <div class="ab-vo">VO: "$4.2 million. And it's got infinity pool views you won't believe. Let me show you around."</div>
+  </div>
+  <div class="ab-card">
+    <div class="ab-label">Hook C — Secret Reveal</div>
+    <div class="ab-hook">"What most people don't know about this listing..."</div>
+    <div class="ab-type">Type: Insider info promise</div>
+    <div class="ab-vo">VO: "What most people don't know about this listing — it's not just the house. It's what's underneath it."</div>
+  </div>
+</div>
+
+<!-- Platform Adaptations -->
+<div class="section-title">Platform Adaptation Table <span class="badge badge-green">Cross-posting Ready</span></div>
+<table class="platform-table">
+  <thead>
+    <tr>
+      <th>Platform</th>
+      <th>Target Duration</th>
+      <th>Pacing</th>
+      <th>Key Adjustments</th>
+      <th>CTA Style</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="platform-name">TikTok</td>
+      <td>21–34 sec</td>
+      <td>Cut every 1.5–2s</td>
+      <td>Tightest edit. Remove luxury-pacing holds. Text overlays larger (thumb-stopping). End with abrupt cut/loop.</td>
+      <td>"Link in bio"</td>
+    </tr>
+    <tr>
+      <td class="platform-name">Instagram Reels</td>
+      <td>30–60 sec</td>
+      <td>Cut every 2–4s</td>
+      <td>Can breathe slightly more. Add a 2nd proof beat (walk-through detail). Add "save this" text cue.</td>
+      <td>"DM to tour"</td>
+    </tr>
+    <tr>
+      <td class="platform-name">YouTube Shorts</td>
+      <td>30–60 sec</td>
+      <td>Cut every 3–5s</td>
+      <td>Longest version allowed. Can include extra context (neighborhood, school district). Subscribe CTA.</td>
+      <td>"Subscribe for more"</td>
+    </tr>
+    <tr>
+      <td class="platform-name">Facebook Reels</td>
+      <td>15–30 sec</td>
+      <td>Cut every 2–3s</td>
+      <td>Trim to 30s. Emphasize price/sqft. Add "contact agent" overlay.</td>
+      <td>"Message to book"</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Production Notes -->
+<div class="section-title">Production &amp; Audio Notes</div>
+<div class="notes-grid">
+  <div class="note-card">
+    <div class="note-title">🎬 Filming</div>
+    <ul>
+      <li>Film on phone — no ring light, no DSLR. Natural light only.</li>
+      <li>Golden hour for exterior shots (45 min before sunset).</li>
+      <li>Interior shots: open all curtains/blinds for natural fill.</li>
+      <li>Film each section separately — hook, exterior, interior, bedroom, CTA.</li>
+      <li>B-roll: Walk the property slowly. 2–3 passes per room.</li>
+      <li>Total filming time: ~20–25 minutes on location.</li>
+    </ul>
+  </div>
+  <div class="note-card">
+    <div class="note-title">🎵 Audio &amp; Music</div>
+    <ul>
+      <li>Use trending "luxury lifestyle" audio — search TikTok sounds for "real estate."</li>
+      <li>VO should be warm, calm, slightly aspirational — not pushy.</li>
+      <li>Music under VO at 20–30% volume. No music during VO-heavy sections.</li>
+      <li>Burn-in captions for every VO line — 85% watched muted.</li>
+      <li>No silence — background ambient track (ocean waves) under outdoor shots.</li>
+      <li>Captions in white with black drop shadow for readability.</li>
+    </ul>
+  </div>
+  <div class="note-card">
+    <div class="note-title">✂️ Editing</div>
+    <ul>
+      <li>Cuts every 3–5 seconds max. Static shots >5s lose viewers.</li>
+      <li>Warm color grade throughout — boost shadows toward gold/amber.</li>
+      <li>Stabilize all handheld shots in post.</li>
+      <li>Speed ramps: slow → normal on exterior reveal.</li>
+      <li>Reframe all clips to 9:16 before editing — center the focal point.</li>
+      <li>Add a 0.5s crossfade between shots for smooth transitions.</li>
+    </ul>
+  </div>
+  <div class="note-card">
+    <div class="note-title">📱 Platform Specs</div>
+    <ul>
+      <li>Aspect ratio: 9:16 vertical. Resolution: 1080×1920.</li>
+      <li>Safe zone: keep all text/faces inside center 900×1400.</li>
+      <li>Top 14% + bottom 20–35% covered by UI on at least one platform.</li>
+      <li>File format: MP4, H.264. Max 287MB for mobile upload.</li>
+      <li>Text overlay font: Inter Bold, 28–36pt minimum on mobile.</li>
+      <li>Loop test: video must end cleanly at frame 30 and loop back to frame 0.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Content Series -->
+<div class="section-title">Content Series Extension <span class="badge badge-gold">Optional</span></div>
+<div style="background:#141414;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:24px;margin-bottom:48px;">
+  <p style="font-size:13px;color:#999;margin-bottom:16px;">Turn this single video into a 3-video series to maximize reach and build audience familiarity:</p>
+  <table class="platform-table">
+    <thead>
+      <tr><th>Video</th><th>Angle</th><th>Hook Type</th><th>Duration</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="platform-name">Part 1 — The Problem</td>
+        <td>Pain-focused, no product mention</td>
+        <td>Contrarian: "Everyone says waterfront is dead. Wrong."</td>
+        <td>15s</td>
+      </tr>
+      <tr>
+        <td class="platform-name">Part 2 — The Discovery</td>
+        <td>"I found this gem..." — soft property intro</td>
+        <td>Unfinished story: "I almost walked past it until..."</td>
+        <td>20s</td>
+      </tr>
+      <tr>
+        <td class="platform-name">Part 3 — The Result</td>
+        <td>Full tour + transformation proof + hard CTA</td>
+        <td>Number hook: "$4.2M · Here's the breakdown"</td>
+        <td>30s (this video)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  Storyboard generated for production use · 30s Vertical Property Tour · 5-Shot Sequence · Safe for TikTok · Reels · YouTube Shorts
+</footer>
+
+</body>
+</html>
